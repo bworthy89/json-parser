@@ -1,0 +1,189 @@
+{
+  "Payload" : {
+    "Sequence" : "1890",
+    "DeviceManufacturer" : "Glory",
+    "DeviceModel" : "CI-300",
+    "DeviceType" : "recycler",
+    "EventList" : [ {
+      "TransactionType" : "deposit",
+      "itemReferenceId" : "",
+      "ItemType" : "24SevenRecyclerItem",
+      "EventName" : "RecyclerDeposit",
+      "EventDateTimeUtc" : "2026-07-13T17:47:04Z",
+      "EventReferenceId" : "1",
+      "EventId" : "Glory20480427202607130012",
+      "DeviceId" : "Glory20480427",
+      "EmployeeId" : "360172",
+      "LocationId" : "Glory20480427",
+      "DenomDetails" : [ {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00010000",
+        "Amount" : 200.0,
+        "Count" : 2.0
+      }, {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00005000",
+        "Amount" : 50.0,
+        "Count" : 1.0
+      }, {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00002000",
+        "Amount" : 180.0,
+        "Count" : 9.0
+      }, {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00001000",
+        "Amount" : 130.0,
+        "Count" : 13.0
+      }, {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00000500",
+        "Amount" : 90.0,
+        "Count" : 18.0
+      }, {
+        "Code" : "USD",
+        "Type" : "NOTE",
+        "Value" : "00000100",
+        "Amount" : 23.0,
+        "Count" : 23.0
+      } ],
+      "Components" : [ {
+        "ComponentId" : "NoteRecycler1",
+        "Cassettes" : [ {
+          "CassetteId" : "Cassette1",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00000100",
+            "Amount" : 49.0,
+            "Count" : 49
+          } ],
+          "denomMovementDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00000100",
+            "Amount" : 23.0,
+            "Count" : 23
+          } ]
+        }, {
+          "CassetteId" : "Cassette2",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00000500",
+            "Amount" : 1120.0,
+            "Count" : 224
+          } ],
+          "denomMovementDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00000500",
+            "Amount" : 90.0,
+            "Count" : 18
+          } ]
+        }, {
+          "CassetteId" : "Cassette3",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00001000",
+            "Amount" : 830.0,
+            "Count" : 83
+          } ],
+          "denomMovementDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00001000",
+            "Amount" : 130.0,
+            "Count" : 13
+          } ]
+        }, {
+          "CassetteId" : "Cassette4_H",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00002000",
+            "Amount" : 15460.0,
+            "Count" : 773
+          } ],
+          "denomMovementDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00002000",
+            "Amount" : 180.0,
+            "Count" : 9
+          } ]
+        }, {
+          "CassetteId" : "Cassette4_L",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00002000",
+            "Amount" : 10920.0,
+            "Count" : 546
+          } ],
+          "denomMovementDetails" : [ ]
+        }, {
+          "CassetteId" : "Cassette5",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ ],
+          "denomMovementDetails" : [ ]
+        }, {
+          "CassetteId" : "CollectionCassette",
+          "IsDepositOnly" : true,
+          "denomContentDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00010000",
+            "Amount" : 400.0,
+            "Count" : 4
+          }, {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00005000",
+            "Amount" : 50.0,
+            "Count" : 1
+          } ],
+          "denomMovementDetails" : [ {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00010000",
+            "Amount" : 200.0,
+            "Count" : 2
+          }, {
+            "Code" : "USD",
+            "Type" : "NOTE",
+            "Value" : "00005000",
+            "Amount" : 50.0,
+            "Count" : 1
+          } ]
+        }, {
+          "CassetteId" : "RejectBox",
+          "IsDepositOnly" : false,
+          "denomContentDetails" : [ ],
+          "denomMovementDetails" : [ ]
+        } ]
+      } ]
+    } ],
+    "CreatedBy" : ""
+  },
+  "Id" : "Glory204804271890",
+  "type" : "deviceEvent",
+  "version" : "1.0",
+  "timestampUtc" : "2026-07-13T17:47:08Z",
+  "sender" : {
+    "Id" : "8001",
+    "Name" : "Glory",
+    "countryCode" : "USA"
+  }
+}

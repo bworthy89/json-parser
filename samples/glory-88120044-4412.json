@@ -1,0 +1,49 @@
+{
+  "Payload": {
+    "Sequence": "4412",
+    "DeviceManufacturer": "Glory",
+    "DeviceModel": "RBG-200",
+    "DeviceType": "recycler",
+    "EventList": [
+      {
+        "TransactionType": "deposit",
+        "itemReferenceId": "",
+        "ItemType": "24SevenRecyclerItem",
+        "EventName": "RecyclerDeposit",
+        "EventReferenceId": "1",
+        "DeviceId": "Glory88120044",
+        "EmployeeId": "778120",
+        "LocationId": "Glory88120044",
+        "Components": [],
+        "EventDateTimeUtc": "2026-07-14T15:22:40Z",
+        "EventId": "Glory88120044202607140003",
+        "DenomDetails": [
+          {
+            "Code": "USD",
+            "Type": "NOTE",
+            "Value": "00002000",
+            "Amount": 400,
+            "Count": 20
+          },
+          {
+            "Code": "USD",
+            "Type": "NOTE",
+            "Value": "00001000",
+            "Amount": 75,
+            "Count": 7
+          }
+        ]
+      }
+    ],
+    "CreatedBy": ""
+  },
+  "Id": "Glory204804274412",
+  "type": "deviceEvent",
+  "version": "1.0",
+  "timestampUtc": "2026-07-14T15:22:40Z",
+  "sender": {
+    "Id": "8001",
+    "Name": "Glory",
+    "countryCode": "USA"
+  }
+}

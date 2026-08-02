@@ -1,0 +1,56 @@
+{
+  "Payload": {
+    "Sequence": "1891",
+    "DeviceManufacturer": "Glory",
+    "DeviceModel": "CI-300",
+    "DeviceType": "recycler",
+    "EventList": [
+      {
+        "TransactionType": "dispense",
+        "itemReferenceId": "",
+        "ItemType": "24SevenRecyclerItem",
+        "EventName": "RecyclerDispense",
+        "EventReferenceId": "1",
+        "DeviceId": "Glory20480427",
+        "EmployeeId": "360172",
+        "LocationId": "Glory20480427",
+        "Components": [],
+        "EventDateTimeUtc": "2026-07-13T18:02:11Z",
+        "EventId": "Glory20480427202607130013",
+        "DenomDetails": [
+          {
+            "Code": "USD",
+            "Type": "NOTE",
+            "Value": "00010000",
+            "Amount": 600,
+            "Count": 6
+          },
+          {
+            "Code": "USD",
+            "Type": "NOTE",
+            "Value": "00000500",
+            "Amount": 70,
+            "Count": 14
+          },
+          {
+            "Code": "USD",
+            "Type": "NOTE",
+            "Value": "00000100",
+            "Amount": 3,
+            "Count": 3
+          }
+        ]
+      }
+    ],
+    "CreatedBy": ""
+  },
+  "Id": "Glory204804271891",
+  "type": "deviceEvent",
+  "version": "1.0",
+  "timestampUtc": "2026-07-13T18:02:11Z",
+  "sender": {
+    "Id": "8001",
+    "Name": "Glory",
+    "countryCode": "USA"
+  }
+}

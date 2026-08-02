@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Transaction Amount Finder</title>
+<style>
+  :root {
+    color-scheme: light dark;
+
+    --paper: #F1F4F3;
+    --card: #FFFFFF;
+    --card-2: #F7F9F8;
+    --ink: #0F1613;
+    --ink-2: #3C4A45;
+    --muted: #6D7B76;
+    --rule: #DCE3E0;
+    --rule-strong: #C3CEC9;
+    --accent: #0E6B5E;
+    --accent-ink: #0A4E44;
+    --accent-soft: #E0EEEA;
+    --on-accent: #FFFFFF;
+    --hit: #A8620C;
+    --hit-soft: #FAF0DE;
+    --hit-rule: #E3C48C;
+    --warn: #A62A20;
+    --warn-soft: #FBE9E7;
+    --shadow: 0 1px 2px rgba(15, 22, 19, .05), 0 8px 24px -16px rgba(15, 22, 19, .28);
+
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    --r: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #0C1211;
+      --card: #141C1A;
+      --card-2: #101817;
+      --ink: #E7EEEB;
+      --ink-2: #B4C2BD;
+      --muted: #7F8E89;
+      --rule: #232E2B;
+      --rule-strong: #33413D;
+      --accent: #4FC0A9;
+      --accent-ink: #7FD6C4;
+      --accent-soft: #12312B;
+      --on-accent: #06100E;
+      --hit: #E2A85C;
+      --hit-soft: #2E2413;
+      --hit-rule: #6B5326;
+      --warn: #F08C82;
+      --warn-soft: #331A17;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0C1211;
+    --card: #141C1A;
+    --card-2: #101817;
+    --ink: #E7EEEB;
+    --ink-2: #B4C2BD;
+    --muted: #7F8E89;
+    --rule: #232E2B;
+    --rule-strong: #33413D;
+    --accent: #4FC0A9;
+    --accent-ink: #7FD6C4;
+    --accent-soft: #12312B;
+    --on-accent: #06100E;
+    --hit: #E2A85C;
+    --hit-soft: #2E2413;
+    --hit-rule: #6B5326;
+    --warn: #F08C82;
+    --warn-soft: #331A17;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px -16px rgba(0, 0, 0, .8);
+  }
+
+  :root[data-theme="light"] {
+    --paper: #F1F4F3;
+    --card: #FFFFFF;
+    --card-2: #F7F9F8;
+    --ink: #0F1613;
+    --ink-2: #3C4A45;
+    --muted: #6D7B76;
+    --rule: #DCE3E0;
+    --rule-strong: #C3CEC9;
+    --accent: #0E6B5E;
+    --accent-ink: #0A4E44;
+    --accent-soft: #E0EEEA;
+    --on-accent: #FFFFFF;
+    --hit: #A8620C;
+    --hit-soft: #FAF0DE;
+    --hit-rule: #E3C48C;
+    --warn: #A62A20;
+    --warn-soft: #FBE9E7;
+    --shadow: 0 1px 2px rgba(15, 22, 19, .05), 0 8px 24px -16px rgba(15, 22, 19, .28);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 20px 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ---------- masthead ---------- */
+
+  header.masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 27px;
+    line-height: 1.15;
+    font-weight: 620;
+    letter-spacing: -.015em;
+    text-wrap: balance;
+  }
+
+  .sub {
+    margin: 0;
+    max-width: 68ch;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+
+  /* ---------- controls ---------- */
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+  }
+
+  .controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 18px;
+    padding: 16px 18px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label.cap,
+  .cap {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .amount-wrap { position: relative; display: flex; align-items: center; }
+
+  .amount-wrap .sigil {
+    position: absolute;
+    left: 12px;
+    font-family: var(--mono);
+    font-size: 17px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  input[type="text"] {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    background: var(--card-2);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r);
+    padding: 9px 12px;
+  }
+
+  #amount {
+    width: 190px;
+    padding-left: 27px;
+    font-size: 19px;
+    letter-spacing: .01em;
+  }
+
+  #tolerance { width: 92px; font-size: 14px; }
+
+  input[type="text"]:focus-visible,
+  button:focus-visible,
+  summary:focus-visible,
+  .row-head:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .scopes { display: flex; flex-direction: column; gap: 6px; }
+
+  .scope-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px 6px 9px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: var(--card-2);
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s ease, border-color .12s ease, color .12s ease;
+  }
+
+  .chk:hover { border-color: var(--accent); }
+
+  .chk input { accent-color: var(--accent); margin: 0; }
+
+  .chk:has(input:checked) {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .spacer { flex: 1 1 auto; }
+
+  button {
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 520;
+    color: var(--ink);
+    background: var(--card-2);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--r);
+    padding: 9px 14px;
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease;
+  }
+
+  button:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+  }
+
+  button.primary:hover:not(:disabled) { background: var(--accent-ink); border-color: var(--accent-ink); }
+
+  /* ---------- source / dropzone ---------- */
+
+  .source {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 1px dashed var(--rule-strong);
+    border-radius: var(--r);
+    background: var(--card);
+    transition: background .15s ease, border-color .15s ease;
+  }
+
+  .source.dragging {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .source .buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .source-note { font-size: 13px; color: var(--muted); }
+
+  input[type="file"] { display: none; }
+
+  /* ---------- summary ---------- */
+
+  .summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0;
+    overflow: hidden;
+  }
+
+  .stat {
+    flex: 1 1 150px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 14px 18px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .stat:last-child { border-right: 0; }
+
+  .stat .val {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  .stat.is-hit { background: var(--hit-soft); }
+  .stat.is-hit .val { color: var(--hit); }
+  .stat.is-hit .cap { color: var(--hit); }
+  .stat.is-warn .val { color: var(--warn); }
+
+  /* ---------- progress ---------- */
+
+  .progress {
+    height: 3px;
+    background: var(--rule);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .progress > i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width .1s linear;
+  }
+
+  /* ---------- results ---------- */
+
+  .results-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+  }
+
+  .table-scroll { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--card-2);
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--muted);
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  thead th.num, td.num { text-align: right; }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  tbody tr.row-head { cursor: pointer; }
+  tbody tr.row-head:hover td { background: var(--card-2); }
+
+  tr.row-head.hit td { background: var(--hit-soft); }
+  tr.row-head.hit:hover td { background: var(--hit-soft); filter: brightness(.985); }
+
+  tr.row-head.hit td:first-child {
+    box-shadow: inset 3px 0 0 var(--hit);
+  }
+
+  .mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  td.amount {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+
+  tr.hit td.amount { color: var(--hit); font-weight: 600; }
+
+  .file-cell { max-width: 340px; }
+
+  .file-name { word-break: break-all; }
+
+  .file-path {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+
+  .twist {
+    display: inline-block;
+    width: 10px;
+    color: var(--muted);
+    transition: transform .12s ease;
+    transform-origin: 40% 55%;
+  }
+
+  tr.open .twist { transform: rotate(90deg); }
+
+  .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--rule-strong);
+    background: var(--card-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .tag.hit { border-color: var(--hit-rule); background: var(--hit-soft); color: var(--hit); }
+  .tag.warn { border-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+
+  .hits { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  /* detail row */
+
+  tr.detail > td {
+    background: var(--card-2);
+    padding: 0 12px 0 30px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .detail-inner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 16px 0 20px;
+  }
+
+  .detail-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  table.denoms { font-size: 12.5px; }
+  table.denoms th { position: static; padding: 5px 10px 5px 0; background: none; }
+  table.denoms td { padding: 5px 10px 5px 0; border-bottom: 1px dotted var(--rule); }
+  table.denoms tr.dhit td { background: var(--hit-soft); color: var(--hit); font-weight: 600; }
+  table.denoms tfoot td { border-bottom: 0; border-top: 1px solid var(--rule-strong); font-weight: 600; }
+
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 14px; font-size: 12.5px; }
+  .kv dt { color: var(--muted); font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .kv dd { margin: 0; font-family: var(--mono); word-break: break-all; }
+
+  .empty {
+    padding: 44px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .empty strong { display: block; color: var(--ink-2); font-size: 15px; margin-bottom: 4px; }
+
+  .errors { border-color: var(--warn); }
+  .errors summary { padding: 12px 18px; cursor: pointer; color: var(--warn); font-size: 13.5px; }
+  .errors ul { margin: 0; padding: 0 18px 14px 34px; font-size: 12.5px; color: var(--ink-2); }
+  .errors li { margin-bottom: 3px; font-family: var(--mono); word-break: break-all; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 9px 16px;
+    border-radius: var(--r);
+    font-size: 13.5px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s ease, transform .18s ease;
+    z-index: 60;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  footer.notes {
+    color: var(--muted);
+    font-size: 12.5px;
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    max-width: 76ch;
+  }
+
+  footer.notes code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 640px) {
+    .controls { position: static; }
+    .stat { flex-basis: 50%; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Device event payloads &middot; runs entirely in your browser</div>
+    <h1>Transaction Amount Finder</h1>
+    <p class="sub">
+      Reads cash device event JSON, totals every transaction from its denomination detail, and tells you
+      which files contain the amount you are looking for. Nothing is uploaded &mdash; files are read locally.
+    </p>
+  </header>
+
+  <section class="panel controls" aria-label="Search controls">
+    <div class="field">
+      <label class="cap" for="amount">Amount to find</label>
+      <div class="amount-wrap">
+        <span class="sigil">$</span>
+        <input type="text" id="amount" inputmode="decimal" placeholder="673.00" autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="cap" for="tolerance">± Tolerance</label>
+      <input type="text" id="tolerance" inputmode="decimal" placeholder="0.00" autocomplete="off" spellcheck="false" />
+    </div>
+
+    <div class="field scopes">
+      <span class="cap">Match against</span>
+      <div class="scope-row">
+        <label class="chk"><input type="checkbox" id="sc-total" checked /> Transaction total</label>
+        <label class="chk"><input type="checkbox" id="sc-denom" /> Denomination line</label>
+        <label class="chk"><input type="checkbox" id="sc-cass" /> Cassette content / movement</label>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+
+    <div class="field">
+      <span class="cap">Show</span>
+      <label class="chk"><input type="checkbox" id="only-matches" checked /> Matches only</label>
+    </div>
+  </section>
+
+  <div class="source" id="dropzone">
+    <div class="buttons">
+      <button type="button" class="primary" id="pick-folder">Choose folder&hellip;</button>
+      <button type="button" id="pick-files">Choose files&hellip;</button>
+      <button type="button" id="clear" disabled>Clear</button>
+    </div>
+    <span class="source-note" id="source-note">or drag a folder of <code>.json</code> files anywhere onto this page</span>
+    <input type="file" id="folder-input" webkitdirectory directory multiple />
+    <input type="file" id="files-input" accept=".json,application/json" multiple />
+  </div>
+
+  <div class="progress" id="progress" hidden><i></i></div>
+
+  <section class="panel summary" id="summary" hidden></section>
+
+  <details class="panel errors" id="errors" hidden>
+    <summary></summary>
+    <ul></ul>
+  </details>
+
+  <div class="results-head">
+    <h2 id="results-title">Transactions</h2>
+    <div class="spacer"></div>
+    <button type="button" id="expand-all" disabled>Expand all</button>
+    <button type="button" id="copy-csv" disabled>Copy CSV</button>
+    <button type="button" id="download-csv" disabled>Download CSV</button>
+  </div>
+
+  <section class="panel" id="results-panel">
+    <div class="empty" id="empty">
+      <strong>No files loaded yet</strong>
+      Pick a folder to scan, or drop one onto the page.
+    </div>
+    <div class="table-scroll" id="table-scroll" hidden>
+      <table id="results">
+        <thead>
+          <tr>
+            <th style="width:1%"></th>
+            <th>File</th>
+            <th>Event</th>
+            <th>Date (UTC)</th>
+            <th>Device</th>
+            <th class="num">Seq</th>
+            <th class="num">Amount</th>
+            <th>Match</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="notes">
+    A transaction&rsquo;s amount is the sum of <code>Amount</code> across its <code>DenomDetails</code> entries.
+    Each line is cross-checked against <code>Value</code> &times; <code>Count</code>; a mismatch is flagged rather than
+    silently corrected. Files holding an array of payloads, and payloads holding several events, are all expanded
+    into one row per transaction.
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============================ state ============================ */
+
+  var txns = [];       // every transaction found, across all loaded files
+  var errors = [];     // { path, message }
+  var fileCount = 0;
+  var openRows = Object.create(null);
+
+  var el = {
+    amount: document.getElementById("amount"),
+    tolerance: document.getElementById("tolerance"),
+    scTotal: document.getElementById("sc-total"),
+    scDenom: document.getElementById("sc-denom"),
+    scCass: document.getElementById("sc-cass"),
+    onlyMatches: document.getElementById("only-matches"),
+    dropzone: document.getElementById("dropzone"),
+    sourceNote: document.getElementById("source-note"),
+    folderInput: document.getElementById("folder-input"),
+    filesInput: document.getElementById("files-input"),
+    pickFolder: document.getElementById("pick-folder"),
+    pickFiles: document.getElementById("pick-files"),
+    clear: document.getElementById("clear"),
+    progress: document.getElementById("progress"),
+    progressBar: document.querySelector("#progress > i"),
+    summary: document.getElementById("summary"),
+    errorsBox: document.getElementById("errors"),
+    resultsTitle: document.getElementById("results-title"),
+    tbody: document.querySelector("#results tbody"),
+    tableScroll: document.getElementById("table-scroll"),
+    empty: document.getElementById("empty"),
+    expandAll: document.getElementById("expand-all"),
+    copyCsv: document.getElementById("copy-csv"),
+    downloadCsv: document.getElementById("download-csv"),
+    toast: document.getElementById("toast")
+  };
+
+  /* ============================ helpers ============================ */
+
+  function cents(n) { return Math.round(Number(n) * 100); }
+
+  function money(amount, code) {
+    var value = Number(amount) || 0;
+    try {
+      return new Intl.NumberFormat("en-US", {
+        style: "currency", currency: code || "USD", currencyDisplay: "narrowSymbol"
+      }).format(value);
+    } catch (e) {
+      return (code ? code + " " : "$") + value.toFixed(2);
+    }
+  }
+
+  function parseMoney(raw) {
+    if (raw == null) return null;
+    var cleaned = String(raw).replace(/[$,\s]/g, "");
+    if (cleaned === "") return null;
+    if (!/^-?\d*\.?\d*$/.test(cleaned)) return null;
+    var n = Number(cleaned);
+    return isFinite(n) ? n : null;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate()) +
+      " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes());
+  }
+
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.toast.classList.remove("show"); }, 2200);
+  }
+
+  /* ====================== payload interpretation ====================== */
+
+  // A denomination line: "USD NOTE 00002000  x9  = 180.00"
+  function readDenom(d) {
+    var minorUnits = Number(String(d.Value == null ? "" : d.Value).replace(/[^\d.-]/g, ""));
+    var count = Number(d.Count);
+    var face = isFinite(minorUnits) ? minorUnits / 100 : null;
+    var stated = Number(d.Amount);
+    var derived = (face != null && isFinite(count)) ? face * count : null;
+
+    return {
+      code: d.Code || "",
+      type: d.Type || "",
+      rawValue: d.Value == null ? "" : String(d.Value),
+      face: face,
+      count: isFinite(count) ? count : null,
+      amount: isFinite(stated) ? stated : (derived == null ? 0 : derived),
+      statedAmount: isFinite(stated) ? stated : null,
+      derivedAmount: derived,
+      // Amount and Value x Count disagreeing is worth surfacing, not papering over.
+      mismatch: (isFinite(stated) && derived != null && cents(stated) !== cents(derived))
+    };
+  }
+
+  function sumDenoms(lines) {
+    return lines.reduce(function (t, l) { return t + (Number(l.amount) || 0); }, 0);
+  }
+
+  function currencyOf(lines) {
+    var codes = {};
+    lines.forEach(function (l) { if (l.code) codes[l.code] = true; });
+    var keys = Object.keys(codes);
+    return keys.length === 1 ? keys[0] : (keys.length === 0 ? "USD" : keys.join("/"));
+  }
+
+  // Walk anything and hand back every node that looks like a device event.
+  function findEventNodes(root) {
+    var found = [];
+    var seen = [];
+    (function walk(node) {
+      if (!node || typeof node !== "object") return;
+      if (seen.indexOf(node) !== -1) return;
+      seen.push(node);
+      if (Array.isArray(node)) { node.forEach(walk); return; }
+
+      var looksLikeEvent = Array.isArray(node.DenomDetails) ||
+        (typeof node.EventName === "string" && (node.EventId || node.EventDateTimeUtc));
+      if (looksLikeEvent) found.push(node);
+
+      Object.keys(node).forEach(function (k) {
+        var v = node[k];
+        if (v && typeof v === "object") walk(v);
+      });
+    })(root);
+    return found;
+  }
+
+  function readCassettes(ev) {
+    var out = [];
+    var comps = Array.isArray(ev.Components) ? ev.Components : [];
+    comps.forEach(function (comp) {
+      var cassettes = Array.isArray(comp.Cassettes) ? comp.Cassettes : [];
+      cassettes.forEach(function (c) {
+        var content = (Array.isArray(c.denomContentDetails) ? c.denomContentDetails : []).map(readDenom);
+        var movement = (Array.isArray(c.denomMovementDetails) ? c.denomMovementDetails : []).map(readDenom);
+        if (!content.length && !movement.length) return;
+        out.push({
+          componentId: comp.ComponentId || "",
+          cassetteId: c.CassetteId || "",
+          depositOnly: !!c.IsDepositOnly,
+          content: content,
+          movement: movement,
+          contentTotal: sumDenoms(content),
+          movementTotal: sumDenoms(movement)
+        });
+      });
+    });
+    return out;
+  }
+
+  function docMeta(doc) {
+    var p = (doc && doc.Payload) || {};
+    var sender = (doc && doc.sender) || {};
+    return {
+      docId: doc && doc.Id ? String(doc.Id) : "",
+      docType: doc && doc.type ? String(doc.type) : "",
+      docTimestamp: doc && doc.timestampUtc ? String(doc.timestampUtc) : "",
+      sequence: p.Sequence == null ? "" : String(p.Sequence),
+      manufacturer: p.DeviceManufacturer || sender.Name || "",
+      model: p.DeviceModel || "",
+      deviceType: p.DeviceType || ""
+    };
+  }
+
+  function buildTxn(ev, meta, file) {
+    var lines = (Array.isArray(ev.DenomDetails) ? ev.DenomDetails : []).map(readDenom);
+    var cassettes = readCassettes(ev);
+
+    // Prefer DenomDetails; fall back to cassette movement when an event omits it.
+    var total, totalSource;
+    if (lines.length) {
+      total = sumDenoms(lines);
+      totalSource = "DenomDetails";
+    } else {
+      total = cassettes.reduce(function (t, c) { return t + c.movementTotal; }, 0);
+      totalSource = cassettes.length ? "cassette movement" : "none";
+    }
+
+    var movementTotal = cassettes.reduce(function (t, c) { return t + c.movementTotal; }, 0);
+
+    return {
+      fileName: file.name,
+      filePath: file.path,
+      docId: meta.docId,
+      sequence: meta.sequence,
+      manufacturer: meta.manufacturer,
+      model: meta.model,
+      deviceType: meta.deviceType,
+      eventName: ev.EventName || "",
+      transactionType: ev.TransactionType || "",
+      dateUtc: ev.EventDateTimeUtc || meta.docTimestamp || "",
+      eventId: ev.EventId || "",
+      eventReferenceId: ev.EventReferenceId == null ? "" : String(ev.EventReferenceId),
+      deviceId: ev.DeviceId || "",
+      employeeId: ev.EmployeeId == null ? "" : String(ev.EmployeeId),
+      locationId: ev.LocationId || "",
+      itemType: ev.ItemType || "",
+      lines: lines,
+      cassettes: cassettes,
+      total: total,
+      totalSource: totalSource,
+      movementTotal: movementTotal,
+      currency: currencyOf(lines.length ? lines : [].concat.apply([], cassettes.map(function (c) { return c.movement; }))),
+      // Movement across cassettes should reconcile with the deposit detail.
+      reconciles: !lines.length || !cassettes.length || cents(total) === cents(movementTotal),
+      lineMismatch: lines.some(function (l) { return l.mismatch; })
+    };
+  }
+
+  function ingest(text, file) {
+    var json = JSON.parse(text);
+    var docs = Array.isArray(json) ? json : [json];
+    var out = [];
+    docs.forEach(function (doc) {
+      var meta = docMeta(doc);
+      findEventNodes(doc).forEach(function (ev) {
+        out.push(buildTxn(ev, meta, file));
+      });
+    });
+    return out;
+  }
+
+  /* ============================ matching ============================ */
+
+  function scopes() {
+    return { total: el.scTotal.checked, denom: el.scDenom.checked, cassette: el.scCass.checked };
+  }
+
+  function query() {
+    var amount = parseMoney(el.amount.value);
+    var tol = parseMoney(el.tolerance.value);
+    return {
+      active: amount != null,
+      cents: amount == null ? null : cents(amount),
+      tolCents: tol == null ? 0 : Math.abs(cents(tol)),
+      amount: amount
+    };
+  }
+
+  function near(valueCents, q) {
+    return Math.abs(valueCents - q.cents) <= q.tolCents;
+  }
+
+  // Returns the list of places this transaction contains the amount.
+  function matchesFor(t, q, sc) {
+    if (!q.active) return [];
+    var hits = [];
+
+    if (sc.total && near(cents(t.total), q)) {
+      hits.push({ kind: "total", label: "Transaction total" });
+    }
+
+    if (sc.denom) {
+      t.lines.forEach(function (l, i) {
+        if (near(cents(l.amount), q)) {
+          hits.push({
+            kind: "denom", index: i,
+            label: (l.face != null ? money(l.face, l.code) : l.rawValue) + " × " + (l.count == null ? "?" : l.count)
+          });
+        }
+      });
+    }
+
+    if (sc.cassette) {
+      t.cassettes.forEach(function (c, ci) {
+        if (c.content.length && near(cents(c.contentTotal), q)) {
+          hits.push({ kind: "content", cassette: ci, label: c.cassetteId + " content" });
+        }
+        if (c.movement.length && near(cents(c.movementTotal), q)) {
+          hits.push({ kind: "movement", cassette: ci, label: c.cassetteId + " movement" });
+        }
+        c.content.forEach(function (l, li) {
+          if (near(cents(l.amount), q)) {
+            hits.push({ kind: "content-line", cassette: ci, index: li, label: c.cassetteId + " content line" });
+          }
+        });
+        c.movement.forEach(function (l, li) {
+          if (near(cents(l.amount), q)) {
+            hits.push({ kind: "movement-line", cassette: ci, index: li, label: c.cassetteId + " movement line" });
+          }
+        });
+      });
+    }
+
+    return hits;
+  }
+
+  /* ============================ rendering ============================ */
+
+  function rowKey(t, i) { return t.filePath + "#" + i; }
+
+  function denomTable(lines, hitIndexes, totalLabel) {
+    if (!lines.length) return '<p class="source-note">None recorded.</p>';
+    var rows = lines.map(function (l, i) {
+      var flag = l.mismatch
+        ? ' <span class="tag warn" title="Amount does not equal Value × Count">≠ ' + esc(money(l.derivedAmount, l.code)) + "</span>"
+        : "";
+      return '<tr class="' + (hitIndexes.indexOf(i) !== -1 ? "dhit" : "") + '">' +
+        "<td>" + esc(l.face != null ? money(l.face, l.code) : l.rawValue) + "</td>" +
+        '<td class="mono">' + esc(l.rawValue) + "</td>" +
+        '<td class="num mono">' + esc(l.count == null ? "—" : l.count) + "</td>" +
+        '<td class="num mono">' + esc(money(l.amount, l.code)) + flag + "</td>" +
+        "</tr>";
+    }).join("");
+
+    return '<table class="denoms">' +
+      "<thead><tr><th>Denom</th><th>Value</th><th class=\"num\">Count</th><th class=\"num\">Amount</th></tr></thead>" +
+      "<tbody>" + rows + "</tbody>" +
+      '<tfoot><tr><td colspan="2">' + esc(totalLabel) + '</td><td class="num mono">' +
+      lines.reduce(function (n, l) { return n + (Number(l.count) || 0); }, 0) +
+      '</td><td class="num mono">' + esc(money(sumDenoms(lines), currencyOf(lines))) + "</td></tr></tfoot>" +
+      "</table>";
+  }
+
+  function detailHtml(t, hits) {
+    var denomHits = hits.filter(function (h) { return h.kind === "denom"; }).map(function (h) { return h.index; });
+
+    var blocks = [];
+
+    blocks.push(
+      '<div class="detail-block">' +
+      '<span class="cap">Deposit detail</span>' +
+      denomTable(t.lines, denomHits, "Transaction total") +
+      "</div>"
+    );
+
+    blocks.push(
+      '<div class="detail-block">' +
+      '<span class="cap">Event</span>' +
+      '<dl class="kv">' +
+      "<dt>Event id</dt><dd>" + esc(t.eventId || "—") + "</dd>" +
+      "<dt>Type</dt><dd>" + esc(t.transactionType || "—") + "</dd>" +
+      "<dt>Item type</dt><dd>" + esc(t.itemType || "—") + "</dd>" +
+      "<dt>Device id</dt><dd>" + esc(t.deviceId || "—") + "</dd>" +
+      "<dt>Employee</dt><dd>" + esc(t.employeeId || "—") + "</dd>" +
+      "<dt>Location</dt><dd>" + esc(t.locationId || "—") + "</dd>" +
+      "<dt>Doc id</dt><dd>" + esc(t.docId || "—") + "</dd>" +
+      "<dt>Timestamp</dt><dd>" + esc(t.dateUtc || "—") + "</dd>" +
+      "</dl>" +
+      (t.reconciles ? "" :
+        '<span class="tag warn">Cassette movement ' + esc(money(t.movementTotal, t.currency)) +
+        " ≠ deposit total</span>") +
+      "</div>"
+    );
+
+    if (t.cassettes.length) {
+      var cassetteRows = t.cassettes.map(function (c, ci) {
+        var contentHits = hits.filter(function (h) { return h.kind === "content-line" && h.cassette === ci; })
+          .map(function (h) { return h.index; });
+        var movementHits = hits.filter(function (h) { return h.kind === "movement-line" && h.cassette === ci; })
+          .map(function (h) { return h.index; });
+        var isHit = hits.some(function (h) {
+          return h.cassette === ci && (h.kind === "content" || h.kind === "movement");
+        });
+        return "<tr" + (isHit ? ' class="dhit"' : "") + ">" +
+          "<td>" + esc(c.cassetteId) + (c.depositOnly ? ' <span class="tag">deposit only</span>' : "") + "</td>" +
+          '<td class="num mono' + (contentHits.length ? " dhit" : "") + '">' + esc(money(c.contentTotal, t.currency)) + "</td>" +
+          '<td class="num mono' + (movementHits.length ? " dhit" : "") + '">' +
+          (c.movement.length ? esc(money(c.movementTotal, t.currency)) : "—") + "</td>" +
+          "</tr>";
+      }).join("");
+
+      blocks.push(
+        '<div class="detail-block">' +
+        '<span class="cap">Cassettes</span>' +
+        '<table class="denoms">' +
+        '<thead><tr><th>Cassette</th><th class="num">Content</th><th class="num">Movement</th></tr></thead>' +
+        "<tbody>" + cassetteRows + "</tbody>" +
+        "</table>" +
+        "</div>"
+      );
+    }
+
+    return '<div class="detail-inner">' + blocks.join("") + "</div>";
+  }
+
+  function render() {
+    var q = query();
+    var sc = scopes();
+    var onlyMatches = el.onlyMatches.checked && q.active;
+
+    var rows = txns.map(function (t, i) {
+      return { t: t, i: i, hits: matchesFor(t, q, sc) };
+    });
+
+    var matched = rows.filter(function (r) { return r.hits.length > 0; });
+    var visible = onlyMatches ? matched : rows;
+
+    // ---- summary ----
+    if (fileCount) {
+      var matchedFiles = {};
+      matched.forEach(function (r) { matchedFiles[r.t.filePath] = true; });
+      var matchedFileCount = Object.keys(matchedFiles).length;
+      var grand = txns.reduce(function (n, t) { return n + t.total; }, 0);
+
+      var stats = [
+        { cap: "Files read", val: fileCount.toLocaleString() },
+        { cap: "Transactions", val: txns.length.toLocaleString() },
+        { cap: "Combined value", val: money(grand, txns.length ? txns[0].currency : "USD") }
+      ];
+
+      if (q.active) {
+        stats.push({
+          cap: "Matches for " + money(q.amount, "USD"),
+          val: matched.length.toLocaleString(),
+          hit: matched.length > 0
+        });
+        stats.push({
+          cap: "Files containing it",
+          val: matchedFileCount.toLocaleString() + " / " + fileCount.toLocaleString(),
+          hit: matchedFileCount > 0
+        });
+      }
+
+      el.summary.innerHTML = stats.map(function (s) {
+        return '<div class="stat' + (s.hit ? " is-hit" : "") + '">' +
+          '<span class="cap">' + esc(s.cap) + "</span>" +
+          '<span class="val">' + esc(s.val) + "</span></div>";
+      }).join("");
+      el.summary.hidden = false;
+    } else {
+      el.summary.hidden = true;
+    }
+
+    // ---- title ----
+    if (!fileCount) {
+      el.resultsTitle.textContent = "Transactions";
+    } else if (q.active) {
+      el.resultsTitle.textContent = onlyMatches
+        ? "Matching transactions (" + matched.length + ")"
+        : "All transactions (" + matched.length + " matching)";
+    } else {
+      el.resultsTitle.textContent = "Transactions (" + txns.length + ")";
+    }
+
+    // ---- table ----
+    if (!visible.length) {
+      el.tableScroll.hidden = true;
+      el.tbody.innerHTML = "";
+      el.empty.hidden = false;
+      el.empty.innerHTML = !fileCount
+        ? "<strong>No files loaded yet</strong>Pick a folder to scan, or drop one onto the page."
+        : (q.active
+          ? "<strong>" + esc(money(q.amount, "USD")) + " was not found</strong>Searched " +
+            txns.length.toLocaleString() + " transaction" + (txns.length === 1 ? "" : "s") +
+            " across " + fileCount.toLocaleString() + " file" + (fileCount === 1 ? "" : "s") +
+            ". Try widening the match scope or adding a tolerance."
+          : "<strong>No transactions found</strong>The files loaded contain no denomination detail.");
+    } else {
+      el.empty.hidden = true;
+      el.tableScroll.hidden = false;
+
+      var html = visible.map(function (r) {
+        var t = r.t, key = rowKey(t, r.i), isHit = r.hits.length > 0, isOpen = !!openRows[key];
+
+        var hitTags = isHit
+          ? '<div class="hits">' + r.hits.slice(0, 4).map(function (h) {
+              return '<span class="tag hit">' + esc(h.label) + "</span>";
+            }).join("") + (r.hits.length > 4 ? '<span class="tag hit">+' + (r.hits.length - 4) + "</span>" : "") + "</div>"
+          : (!q.active && t.totalSource !== "DenomDetails"
+              ? '<span class="tag">' + esc(t.totalSource) + "</span>" : "");
+
+        var warn = (!t.reconciles || t.lineMismatch) ? ' <span class="tag warn">check</span>' : "";
+
+        return '<tr class="row-head' + (isHit ? " hit" : "") + (isOpen ? " open" : "") +
+          '" data-key="' + esc(key) + '" tabindex="0" aria-expanded="' + isOpen + '">' +
+          '<td><span class="twist">&#9656;</span></td>' +
+          '<td class="file-cell"><span class="file-name">' + esc(t.fileName) + "</span>" +
+          (t.filePath !== t.fileName ? '<span class="file-path">' + esc(t.filePath) + "</span>" : "") + "</td>" +
+          "<td>" + esc(t.eventName || t.transactionType || "—") + warn + "</td>" +
+          '<td class="mono">' + esc(fmtDate(t.dateUtc)) + "</td>" +
+          "<td>" + esc([t.manufacturer, t.model].filter(Boolean).join(" ") || t.deviceId || "—") + "</td>" +
+          '<td class="num mono">' + esc(t.sequence || "—") + "</td>" +
+          '<td class="num amount">' + esc(money(t.total, t.currency)) + "</td>" +
+          "<td>" + hitTags + "</td>" +
+          "</tr>" +
+          (isOpen
+            ? '<tr class="detail"><td colspan="8">' + detailHtml(t, r.hits) + "</td></tr>"
+            : "");
+      }).join("");
+
+      el.tbody.innerHTML = html;
+    }
+
+    var hasRows = visible.length > 0;
+    el.expandAll.disabled = !hasRows;
+    el.copyCsv.disabled = !hasRows;
+    el.downloadCsv.disabled = !hasRows;
+    el.expandAll.textContent = visible.every(function (r) { return openRows[rowKey(r.t, r.i)]; }) && hasRows
+      ? "Collapse all" : "Expand all";
+
+    // ---- errors ----
+    if (errors.length) {
+      el.errorsBox.hidden = false;
+      el.errorsBox.querySelector("summary").textContent =
+        errors.length + " file" + (errors.length === 1 ? "" : "s") + " could not be read";
+      el.errorsBox.querySelector("ul").innerHTML = errors.map(function (e) {
+        return "<li>" + esc(e.path) + " — " + esc(e.message) + "</li>";
+      }).join("");
+    } else {
+      el.errorsBox.hidden = true;
+    }
+
+    render.visible = visible;
+    render.q = q;
+  }
+
+  /* ============================ file loading ============================ */
+
+  function isJson(name) { return /\.json$/i.test(name); }
+
+  function setProgress(done, total) {
+    if (total <= 0) { el.progress.hidden = true; return; }
+    el.progress.hidden = false;
+    el.progressBar.style.width = Math.round((done / total) * 100) + "%";
+  }
+
+  function loadFiles(list) {
+    var files = list.filter(function (f) { return isJson(f.file.name); });
+
+    if (!files.length) {
+      toast("No .json files found in that selection");
+      return;
+    }
+
+    txns = [];
+    errors = [];
+    fileCount = 0;
+    openRows = Object.create(null);
+    el.sourceNote.textContent = "Reading " + files.length.toLocaleString() + " file" + (files.length === 1 ? "" : "s") + "…";
+
+    var done = 0;
+    setProgress(0, files.length);
+
+    // Read in bounded batches so a folder with thousands of files stays responsive.
+    var BATCH = 24;
+    var index = 0;
+
+    function step() {
+      var batch = files.slice(index, index + BATCH);
+      index += BATCH;
+      if (!batch.length) return finish();
+
+      Promise.all(batch.map(function (entry) {
+        return entry.file.text().then(function (text) {
+          try {
+            var found = ingest(text, { name: entry.file.name, path: entry.path });
+            if (!found.length) {
+              errors.push({ path: entry.path, message: "no transaction events found" });
+            }
+            txns = txns.concat(found);
+          } catch (e) {
+            errors.push({ path: entry.path, message: "invalid JSON — " + e.message });
+          }
+          fileCount++;
+        }).catch(function (e) {
+          errors.push({ path: entry.path, message: "could not be opened — " + e.message });
+          fileCount++;
+        }).then(function () {
+          done++;
+          setProgress(done, files.length);
+        });
+      })).then(function () {
+        setTimeout(step, 0);
+      });
+    }
+
+    function finish() {
+      setProgress(0, 0);
+      el.progress.hidden = true;
+      el.sourceNote.textContent = fileCount.toLocaleString() + " file" + (fileCount === 1 ? "" : "s") +
+        " loaded · " + txns.length.toLocaleString() + " transaction" + (txns.length === 1 ? "" : "s");
+      el.clear.disabled = false;
+      txns.sort(function (a, b) {
+        return String(a.dateUtc).localeCompare(String(b.dateUtc)) ||
+          String(a.filePath).localeCompare(String(b.filePath));
+      });
+      render();
+    }
+
+    step();
+  }
+
+  function fromInput(input) {
+    return Array.prototype.map.call(input.files, function (f) {
+      return { file: f, path: f.webkitRelativePath || f.name };
+    });
+  }
+
+  // Drag-and-drop of a folder arrives as directory entries that must be walked.
+  function readEntry(entry, prefix) {
+    return new Promise(function (resolve) {
+      if (entry.isFile) {
+        entry.file(function (f) {
+          resolve([{ file: f, path: prefix + f.name }]);
+        }, function () { resolve([]); });
+      } else if (entry.isDirectory) {
+        var reader = entry.createReader();
+        var all = [];
+        var readMore = function () {
+          reader.readEntries(function (entries) {
+            if (!entries.length) {
+              Promise.all(all.map(function (e) { return readEntry(e, prefix + entry.name + "/"); }))
+                .then(function (groups) { resolve([].concat.apply([], groups)); });
+              return;
+            }
+            all = all.concat(Array.prototype.slice.call(entries));
+            readMore();
+          }, function () { resolve([]); });
+        };
+        readMore();
+      } else {
+        resolve([]);
+      }
+    });
+  }
+
+  /* ============================ CSV ============================ */
+
+  function csv() {
+    var q = render.q || query();
+    var rows = render.visible || [];
+    var head = ["File", "Path", "Sequence", "Event", "TransactionType", "DateUtc",
+      "Device", "DeviceId", "Employee", "Currency", "Amount", "Matched", "MatchedOn"];
+    var body = rows.map(function (r) {
+      var t = r.t;
+      return [
+        t.fileName, t.filePath, t.sequence, t.eventName, t.transactionType, t.dateUtc,
+        [t.manufacturer, t.model].filter(Boolean).join(" "), t.deviceId, t.employeeId,
+        t.currency, t.total.toFixed(2),
+        q.active ? (r.hits.length ? "yes" : "no") : "",
+        r.hits.map(function (h) { return h.label; }).join("; ")
+      ];
+    });
+    return [head].concat(body).map(function (row) {
+      return row.map(function (cell) {
+        var s = String(cell == null ? "" : cell);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }).join(",");
+    }).join("\n");
+  }
+
+  /* ============================ events ============================ */
+
+  el.pickFolder.addEventListener("click", function () { el.folderInput.click(); });
+  el.pickFiles.addEventListener("click", function () { el.filesInput.click(); });
+
+  el.folderInput.addEventListener("change", function () {
+    if (el.folderInput.files.length) loadFiles(fromInput(el.folderInput));
+    el.folderInput.value = "";
+  });
+
+  el.filesInput.addEventListener("change", function () {
+    if (el.filesInput.files.length) loadFiles(fromInput(el.filesInput));
+    el.filesInput.value = "";
+  });
+
+  el.clear.addEventListener("click", function () {
+    txns = []; errors = []; fileCount = 0; openRows = Object.create(null);
+    el.sourceNote.innerHTML = "or drag a folder of <code>.json</code> files anywhere onto this page";
+    el.clear.disabled = true;
+    render();
+  });
+
+  ["dragenter", "dragover"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      e.preventDefault();
+      el.dropzone.classList.add("dragging");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (ev === "dragleave" && e.relatedTarget) return;
+      el.dropzone.classList.remove("dragging");
+    });
+  });
+
+  document.addEventListener("drop", function (e) {
+    e.preventDefault();
+    var dt = e.dataTransfer;
+    if (!dt) return;
+
+    var items = dt.items ? Array.prototype.slice.call(dt.items) : [];
+    var entries = items.map(function (it) {
+      return it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+    }).filter(Boolean);
+
+    if (entries.length) {
+      Promise.all(entries.map(function (en) { return readEntry(en, ""); }))
+        .then(function (groups) { loadFiles([].concat.apply([], groups)); });
+    } else if (dt.files && dt.files.length) {
+      loadFiles(Array.prototype.map.call(dt.files, function (f) {
+        return { file: f, path: f.name };
+      }));
+    }
+  });
+
+  el.tbody.addEventListener("click", function (e) {
+    var row = e.target.closest("tr.row-head");
+    if (!row) return;
+    toggle(row.getAttribute("data-key"));
+  });
+
+  el.tbody.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest("tr.row-head");
+    if (!row) return;
+    e.preventDefault();
+    toggle(row.getAttribute("data-key"));
+  });
+
+  function toggle(key) {
+    if (!key) return;
+    if (openRows[key]) delete openRows[key];
+    else openRows[key] = true;
+    render();
+  }
+
+  el.expandAll.addEventListener("click", function () {
+    var rows = render.visible || [];
+    var allOpen = rows.every(function (r) { return openRows[rowKey(r.t, r.i)]; });
+    if (allOpen) openRows = Object.create(null);
+    else rows.forEach(function (r) { openRows[rowKey(r.t, r.i)] = true; });
+    render();
+  });
+
+  el.copyCsv.addEventListener("click", function () {
+    var text = csv();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast("CSV copied to clipboard");
+      }, function () { toast("Copy blocked by the browser — use Download instead"); });
+    } else {
+      toast("Clipboard unavailable — use Download instead");
+    }
+  });
+
+  el.downloadCsv.addEventListener("click", function () {
+    try {
+      var blob = new Blob([csv()], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "transactions.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (err) {
+      toast("Download blocked — use Copy CSV instead");
+    }
+  });
+
+  var debounce;
+  [el.amount, el.tolerance].forEach(function (input) {
+    input.addEventListener("input", function () {
+      clearTimeout(debounce);
+      debounce = setTimeout(render, 140);
+    });
+  });
+
+  [el.scTotal, el.scDenom, el.scCass, el.onlyMatches].forEach(function (box) {
+    box.addEventListener("change", render);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
